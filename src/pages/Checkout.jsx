@@ -87,18 +87,26 @@ export default function Checkout() {
       return
     }
 
+    const ultimos4 = metodo === 'tarjeta' ? soloDigitos(tarjeta.numero).slice(-4) : null
+
     const payload = {
       usuarioEmail: usuario.email || usuario.correo,
-      items,
+      usuarioNombre: usuario.nombre || '',
+      items: items.map((item) => ({
+        productoId: item.id || null,
+        nombre: item.nombre,
+        precio: item.precio,
+        cantidad: item.cantidad,
+        imagen: item.imagen || ''
+      })),
       subtotal: total,
       envio,
       total: totalFinal,
-      entrega: entrega === 'despacho'
-        ? { tipo: 'despacho', direccion: direccion.trim(), comuna: comuna.trim() }
-        : { tipo: 'retiro' },
-      pago: metodo === 'tarjeta'
-        ? { metodo, ultimos4: soloDigitos(tarjeta.numero).slice(-4) }
-        : { metodo }
+      tipoEntrega: entrega,
+      direccion: entrega === 'despacho' ? direccion.trim() : null,
+      comuna: entrega === 'despacho' ? comuna.trim() : null,
+      metodoPago: metodo,
+      ultimos4
     }
 
     try {
@@ -106,14 +114,22 @@ export default function Checkout() {
       const creado = await compraService.crearPedido(payload)
       vaciar()
       setTarjeta(tarjetaVacia)
-      setPedido({ ...payload, ...creado, numero: creado?.numero || creado?.id })
+      setPedido({
+        ...creado,
+        numero: creado?.numero || creado?.id,
+        entrega: entrega === 'despacho'
+          ? { tipo: 'despacho', direccion: direccion.trim(), comuna: comuna.trim() }
+          : { tipo: 'retiro' },
+        pago: metodo === 'tarjeta'
+          ? { metodo, ultimos4 }
+          : { metodo }
+      })
     } catch (err) {
       setErrorPago(err.message || 'Ocurrió un error al registrar tu compra.')
     } finally {
       setProcesando(false)
     }
   }
-
   return (
     <section id="checkout" className="section active">
       <div className="container checkout-container">

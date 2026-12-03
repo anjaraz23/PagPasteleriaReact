@@ -14,14 +14,21 @@ export async function apiRequest(endpoint, options = {}) {
     headers,
   });
 
-  // Limpia sesion en caso de q el token expire
-  if (response.status === 401) {
-    localStorage.removeItem("creamy_token");
-    localStorage.removeItem("creamy_user");
+  // Limpia sesión de sessionStorage si el token expiró o fue rechazado (excepto al fallar login)
+  if (response.status === 401 && !endpoint.includes("/auth/login")) {
+    sessionStorage.removeItem("creamy_token");
+    sessionStorage.removeItem("usuarioActivo");
   }
 
   const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { message: text };
+    }
+  }
 
   if (!response.ok) {
     throw new Error(data?.error || data?.message || `Error ${response.status}`);

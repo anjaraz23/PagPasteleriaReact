@@ -6,9 +6,9 @@ export default function Admin() {
   const { usuario, cerrarSesion } = useSesion()
   const navigate = useNavigate()
 
-  const rol = (usuario?.role || usuario?.rol || '').toLowerCase()
+  const esAdmin = usuario?.role?.toUpperCase() === 'ADMIN'
 
-  if (rol !== 'admin') {
+  if (!esAdmin) {
     return <Navigate to={usuario ? '/' : '/login'} replace />
   }
 

@@ -22,7 +22,8 @@ export default function Header() {
     navigate('/')
   }
 
-  const inicial = (usuario?.nombre || '?').trim().charAt(0).toUpperCase()
+  const inicial = (usuario?.nombre || usuario?.email || '?').trim().charAt(0).toUpperCase()
+  const esAdmin = usuario?.role?.toUpperCase() === 'ADMIN'
 
   return (
     <header>
@@ -54,17 +55,17 @@ export default function Header() {
                   {inicial}
                 </Dropdown.Toggle>
                 <Dropdown.Menu>
-                  {usuario.rol === 'admin' && (
-                  <Dropdown.Item as={Link} to="/admin">
-                    Panel de administración
-                  </Dropdown.Item>
+                  {esAdmin && (
+                    <Dropdown.Item as={Link} to="/admin">
+                      Panel de administración
+                    </Dropdown.Item>
                   )}
                   <Dropdown.ItemText>{usuario.nombre}</Dropdown.ItemText>
                   <Dropdown.Divider />
-                  {usuario.rol !== 'admin' && (
-                  <Dropdown.Item as={Link} to="/mis-compras">
-                  Mis compras
-                  </Dropdown.Item>
+                  {!esAdmin && (
+                    <Dropdown.Item as={Link} to="/mis-compras">
+                      Mis compras
+                    </Dropdown.Item>
                   )}
                   <Dropdown.Item as="button" type="button" onClick={salir}>
                     Cerrar sesión
@@ -72,14 +73,14 @@ export default function Header() {
                 </Dropdown.Menu>
               </Dropdown>
             ) : (
-              <div className= "auth-botones">
+              <div className="auth-botones">
                 <Link className="btn-login" to="/login">
                   Ingresar
                 </Link>
-                <Link className='btn-registrarse' to="/registro">
+                <Link className="btn-registrarse" to="/registro">
                   Registrarse
                 </Link>
-              </div>  
+              </div>
             )}
           </li>
         </ul>

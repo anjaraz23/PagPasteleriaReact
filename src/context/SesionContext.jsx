@@ -10,7 +10,6 @@ const leerUsuario = () => {
   }
 }
 
-// Extrae el payload del JWT por si el backend solo manda { token } sin objeto usuario
 const decodificarToken = (token) => {
   try {
     const payload = token.split('.')[1]
@@ -31,14 +30,15 @@ export function SesionProvider({ children }) {
     }
 
     const base = respuestaAuth?.usuario || respuestaAuth || {}
-    const rolNormalizado = base.role || base.rol || claims.role || claims.rol || 'cliente'
+    const roleRaw = base.role || claims.role || 'USER'
+    const roleNormalizado = String(roleRaw).toUpperCase()
+    const email = base.email || claims.sub || ''
 
     const datosUsuario = {
       ...base,
-      email: base.email || base.correo || claims.sub || '',
-      correo: base.correo || base.email || claims.sub || '',
-      rol: rolNormalizado,
-      role: rolNormalizado,
+      email,
+      nombre: base.nombre || email.split('@')[0] || 'Usuario',
+      role: roleNormalizado,
     }
 
     sessionStorage.setItem('usuarioActivo', JSON.stringify(datosUsuario))

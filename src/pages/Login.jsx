@@ -32,16 +32,18 @@ export default function Login() {
       setCargando(true)
       setAlerta('')
       const respuesta = await authService.login({ email: correo, password })
+      if (!respuesta?.token) {
+        throw new Error(respuesta?.message || 'Correo o contraseña incorrectos.')
+      }
       iniciarSesion(respuesta)
 
       const datosUsuario = JSON.parse(sessionStorage.getItem('usuarioActivo') || '{}')
-      const rol = (datosUsuario.role || datosUsuario.rol || '').toLowerCase()
+      const role = (datosUsuario.role || '').toUpperCase()
 
-      if (rol === 'admin') {
+      if (role === 'ADMIN') {
         navigate('/admin')
         return
       }
-
       mostrarMensaje(
         `¡Sesión iniciada correctamente! Bienvenido a Creamy, ${datosUsuario.nombre || correo}.`,
         'success',

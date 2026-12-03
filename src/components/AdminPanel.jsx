@@ -173,11 +173,9 @@ export default function AdminPanel({ onSalir }) {
                 <td>
                   {p.nombre}
                   <small>{p.categoria}</small>
-                  {p.personalizado && (
-                    <button type="button" className="btn btn-small btn-peligro" onClick={() => borrar(p)}>
-                      Eliminar
-                    </button>
-                  )}
+                  <button type="button" className="btn btn-small btn-peligro" onClick={() => borrar(p)}>
+                    Eliminar
+                  </button>
                 </td>
                 <td>
                   <input
