@@ -9,18 +9,6 @@
   overflow: hidden;
 }
 
-/*--purple-dark: #2e1627;      /* Morado ciruela para textos e íconos principales */
-  /*--purple-primary: #b459a5;   /* Morado suave/medio */
- /*--purple-light: #c853ff;     /* Lavanda pastel */
-  /*--purple-soft: #e5b9ff;      /* Blanco con tinte lavanda muy suave */
-  /*--accent-pink: #ffc0c5;      /* Rosa pastel complementario */
-  /* Colores de fondo y texto */
-  /*--bg-body: #f5d2fd;         /* Fondo general pastel muy claro */
-  /*--white: #ffffff;
-  --text-main: #332230;
-  --text-muted: #6b5b68;
-  --border: #e3d7e5;*/
-
 .intro-texto {
   display: flex;
   font-family: 'Fredoka', system-ui, sans-serif;

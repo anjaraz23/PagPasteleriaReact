@@ -1,6 +1,12 @@
 import { apiRequest } from "./api";
 
-// AUTH 
+const lista = (data, ...claves) => {
+  for (const c of claves) if (Array.isArray(data?._embedded?.[c])) return data._embedded[c];
+  if (Array.isArray(data)) return data;
+  return [];
+};
+
+// AUTH
 export const authService = {
   login: (credenciales) =>
     apiRequest("/auth/login", {
@@ -15,13 +21,31 @@ export const authService = {
     }),
 };
 
-// PRODUCTOS 
+// USUARIOS (solo admin)
+export const usuarioService = {
+  obtenerTodos: () => apiRequest("/auth/usuarios"),
+
+  crear: (usuario) =>
+    apiRequest("/auth/usuarios", {
+      method: "POST",
+      body: JSON.stringify(usuario),
+    }),
+
+  actualizar: (id, usuario) =>
+    apiRequest(`/auth/usuarios/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(usuario),
+    }),
+
+  eliminar: (id) =>
+    apiRequest(`/auth/usuarios/${id}`, {
+      method: "DELETE",
+    }),
+};
+
+// PRODUCTOS
 export const productoService = {
-  obtenerTodos: async () => {
-    const data = await apiRequest("/productos");
-    // Extrae el arreglo desde HATEOAS (_embedded) o devuelve el array directo
-    return data?._embedded?.productoList || data?._embedded?.productos || data || [];
-  },
+  obtenerTodos: async () => lista(await apiRequest("/productos"), "productoList", "productos"),
 
   obtenerPorId: (id) => apiRequest(`/productos/${id}`),
 
@@ -41,6 +65,11 @@ export const productoService = {
     apiRequest(`/productos/${id}`, {
       method: "DELETE",
     }),
+
+  restablecer: () =>
+    apiRequest("/productos/restablecer", {
+      method: "POST",
+    }),
 };
 
 // COMPRAS Y ENCARGOS
@@ -51,10 +80,23 @@ export const compraService = {
       body: JSON.stringify(pedido),
     }),
 
-  obtenerPedidos: async () => {
-    const data = await apiRequest("/compras");
-    return data?._embedded?.pedidoList || data?._embedded?.pedidos || data || [];
-  },
+  // Todos los pedidos (solo admin)
+  obtenerPedidos: async () => lista(await apiRequest("/compras"), "pedidoList", "pedidos"),
+
+  // Pedidos de un usuario (el cliente solo puede pedir los suyos)
+  obtenerPedidosDe: async (email) =>
+    lista(await apiRequest(`/compras/usuario/${encodeURIComponent(email)}`), "pedidoList", "pedidos"),
+
+  actualizarPedido: (id, campos) =>
+    apiRequest(`/compras/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(campos),
+    }),
+
+  eliminarPedido: (id) =>
+    apiRequest(`/compras/${id}`, {
+      method: "DELETE",
+    }),
 
   crearEncargo: (encargo) =>
     apiRequest("/compras/encargos", {
@@ -62,18 +104,12 @@ export const compraService = {
       body: JSON.stringify(encargo),
     }),
 
-  obtenerEncargos: async () => {
-    const data = await apiRequest("/compras/encargos");
-    return data?._embedded?.encargoList || data?._embedded?.encargos || data || [];
-  },
+  obtenerEncargos: async () => lista(await apiRequest("/compras/encargos"), "encargoList", "encargos"),
 };
 
 // CONTENIDO: BLOGS Y CONTACTO
 export const contenidoService = {
-  obtenerBlogs: async () => {
-    const data = await apiRequest("/contenido/blogs");
-    return data?._embedded?.blogList || data?._embedded?.blogs || data || [];
-  },
+  obtenerBlogs: async () => lista(await apiRequest("/contenido/blogs"), "blogList", "blogs"),
 
   enviarContacto: (mensaje) =>
     apiRequest("/contenido/contacto", {

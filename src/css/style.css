@@ -2,13 +2,13 @@
 :root {
   /* Paleta de tonos Morados y pasteles relacionados */
   /*busque los colores en adobe por si acaso*/
-  --purple-dark: #2e1627;      /* Morado ciruela para textos e íconos principales */
-  --purple-primary: #b459a5;   /* Morado suave/medio */
-  --purple-light: #c853ff;     /* Lavanda pastel */
-  --purple-soft: #e5b9ff;      /* Blanco con tinte lavanda muy suave */
+  --purple-dark: #522157;      /* Morado ciruela para textos e íconos principales */
+  --purple-primary: #8B4C70;   /* Morado suave/medio */
+  --purple-light: #c2649A;     /* Lavanda pastel */
+  --grain-brown: #E4C7B7;      /* Blanco con tinte lavanda muy suave */
   --accent-pink: #ffc0c5;      /* Rosa pastel complementario */
   /* Colores de fondo y texto */
-  --bg-body: #f5d2fd;         /* Fondo general pastel muy claro */
+  --bg-body: #E4DFD9;         /* Fondo general pastel muy claro */
   --white: #ffffff;
   --text-main: #332230;
   --text-muted: #6b5b68;
@@ -150,7 +150,7 @@ main {
 .btn-small {
   padding: 0.4rem 1rem;
   font-size: 0.9rem;
-  background: var(--purple-soft);
+  background: var(--grain-brown);
   color: var(--purple-dark);
   border: 1px solid var(--purple-light);
 }
@@ -161,7 +161,7 @@ main {
 }
 
 .btn-login {
-  background: var(--purple-soft);
+  background: var(--grain-brown);
   color: var(--purple-dark) !important;
   padding: 0.5rem 1.2rem;
   border-radius: 20px;
@@ -199,7 +199,7 @@ main {
   padding: 2rem;
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  border: 1px solid var(--purple-soft);
+  border: 1px solid var(--grain-brown);
 }
 
 .side-image img {
@@ -231,7 +231,7 @@ main {
   border: 1px solid var(--border);
   border-radius: 10px;
   font-family: inherit;
-  background-color: var(--purple-soft);
+  background-color: var(--grain-brown);
   outline: none;
   transition: border-color 0.2s;
 }

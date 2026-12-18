@@ -93,3 +93,9 @@ export function describirPago(p) {
   if (p?.metodo === 'efectivo') return 'Pago al retirar'
   return ''
 }
+
+// Convierte un pedido del backend (tipoEntrega, metodoPago...) al formato que usan describirEntrega/describirPago
+export const entregaDe = (p) =>
+  p?.entrega || { tipo: p?.tipoEntrega, direccion: p?.direccion, comuna: p?.comuna }
+
+export const pagoDe = (p) => p?.pago || { metodo: p?.metodoPago, ultimos4: p?.ultimos4 }
