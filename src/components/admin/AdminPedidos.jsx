@@ -4,10 +4,7 @@ import { formatoCLP } from '../../context/CarritoContext.jsx'
 import { compraService, usuarioService } from '../../services/creamyServices.js'
 import PedidoForm from './PedidoForm.jsx'
 import Aviso from './Aviso.jsx'
-import { ESTADOS_PEDIDO, METODOS_PAGO, formatoFecha } from './comunes.js'
-
-const claseEstado = (estado) =>
-  'estado-' + (estado || 'Confirmado').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
+import { ESTADOS_PEDIDO, METODOS_PAGO, claseEstado, formatoFecha } from './comunes.js'
 
 export default function AdminPedidos() {
   const { productos } = useProductos()

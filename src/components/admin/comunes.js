@@ -9,6 +9,19 @@ export const ESTADOS_PEDIDO = [
   'Cancelado'
 ]
 
+export const ESTADOS_ENCARGO = [
+  'Pendiente',
+  'Confirmado',
+  'En preparación',
+  'Listo para retiro',
+  'Entregado',
+  'Cancelado'
+]
+
+// Clase de color del estado: "En preparación" -> "estado-en-preparacion"
+export const claseEstado = (estado) =>
+  'estado-' + (estado || 'Confirmado').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')
+
 export const METODOS_PAGO = {
   tarjeta: 'Tarjeta',
   transferencia: 'Transferencia',

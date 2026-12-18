@@ -37,3 +37,59 @@ export function comprimirImagen(archivo, maxLado = 800, calidad = 0.7) {
     lector.readAsDataURL(archivo)
   })
 }
+
+// Utilidades de los encargos de tortas (los usa el panel admin y "Mis compras")
+
+export const numeroEncargo = (encargo) => `ENC-${String(encargo?.id ?? '').padStart(4, '0')}`
+
+// La fecha de entrega llega como "2026-12-24" (sin hora): se lee como fecha local
+export const fechaEntrega = (fecha) =>
+  fecha
+    ? new Date(`${fecha}T00:00`).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    : '—'
+
+// Días que faltan para la entrega (negativo si ya pasó)
+export function diasParaEntrega(fecha, hoy = new Date()) {
+  if (!fecha) return null
+  const entrega = new Date(`${fecha}T00:00`)
+  const inicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())
+  return Math.round((entrega - inicio) / 86400000)
+}
+
+export const resumenEncargo = (e) =>
+  [
+    e?.pisos ? `${e.pisos} ${e.pisos === 1 ? 'piso' : 'pisos'}` : null,
+    e?.personas ? `${e.personas} personas` : null,
+    e?.sabor || null
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+// El diseño viene del editor como HTML. Antes de mostrarlo se dejan solo las etiquetas de
+// formato del editor y se quitan todos los atributos, para que nadie pueda inyectar código
+const PERMITIDAS = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'BLOCKQUOTE'])
+
+export function sanitizarHtml(html) {
+  if (!html) return ''
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html')
+  const limpiar = (nodo) => {
+    for (const hijo of [...nodo.childNodes]) {
+      if (hijo.nodeType === Node.TEXT_NODE) continue
+      if (hijo.nodeType !== Node.ELEMENT_NODE) {
+        hijo.remove()
+        continue
+      }
+      limpiar(hijo)
+      if (PERMITIDAS.has(hijo.tagName)) {
+        for (const attr of [...hijo.attributes]) hijo.removeAttribute(attr.name)
+      } else if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'TEMPLATE'].includes(hijo.tagName)) {
+        hijo.remove()
+      } else {
+        hijo.replaceWith(...hijo.childNodes) // etiqueta desconocida: se conserva solo su texto
+      }
+    }
+  }
+  const raiz = doc.body.firstChild
+  limpiar(raiz)
+  return raiz.innerHTML
+}

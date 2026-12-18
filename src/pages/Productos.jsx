@@ -5,7 +5,7 @@ import { useCarrito } from '../context/CarritoContext.jsx'
 import '../css/productos.css'
 import { useProductos } from '../context/ProductosContext.jsx'
 import { useMensaje } from '../context/MensajeContext.jsx'
-import { MONEDAS, useDivisas, fechaDivisas } from '../utils/divisas.js'
+import { MONEDAS, useDivisas } from '../utils/divisas.js'
 
 export default function Productos() {
 
@@ -78,12 +78,6 @@ export default function Productos() {
             ))}
           </select>
       </div>
-      {moneda !== 'CLP' && divisas && (
-        <p className="divisas-nota">
-          Precios de referencia según el valor del {fechaDivisas(divisas)} ({divisas.fuente}). El cobro se hace siempre en pesos chilenos.
-          {divisas.desactualizado && ' Mostramos el último valor disponible.'}
-        </p>
-      )}
 
 
       <div className="products-grid">

@@ -2,14 +2,14 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useSesion } from '../context/SesionContext.jsx'
 import AdminProductos from '../components/admin/AdminProductos.jsx'
 import AdminUsuarios from '../components/admin/AdminUsuarios.jsx'
-import AdminPedidos from '../components/admin/AdminPedidos.jsx'
+import AdminOrdenes from '../components/admin/AdminOrdenes.jsx'
 import AdminBlogs from '../components/admin/AdminBlogs.jsx'
 import '../css/admin.css'
 
 const PESTANAS = [
   { id: 'productos', label: 'Administrar productos', Componente: AdminProductos },
   { id: 'usuarios', label: 'Administrar usuarios', Componente: AdminUsuarios },
-  { id: 'pedidos', label: 'Administrar pedidos', Componente: AdminPedidos },
+  { id: 'pedidos', label: 'Administrar pedidos', Componente: AdminOrdenes },
   { id: 'blogs', label: 'Administrar blogs', Componente: AdminBlogs }
 ]
 

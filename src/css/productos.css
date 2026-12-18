@@ -165,12 +165,6 @@
   color: var(--text-muted);
 }
 
-.divisas-nota {
-  margin: -2rem 0 1.5rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
 .precio-referencia-modal {
   font-size: 0.9rem;
   color: var(--text-muted);

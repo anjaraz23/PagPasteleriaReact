@@ -107,7 +107,23 @@ export const compraService = {
       body: JSON.stringify(encargo),
     }),
 
+  // Todos los encargos (solo admin)
   obtenerEncargos: async () => lista(await apiRequest("/compras/encargos"), "encargoList", "encargos"),
+
+  // Encargos de un usuario (el cliente solo puede pedir los suyos)
+  obtenerEncargosDe: async (email) =>
+    lista(await apiRequest(`/compras/encargos/usuario/${encodeURIComponent(email)}`), "encargoList", "encargos"),
+
+  actualizarEncargo: (id, campos) =>
+    apiRequest(`/compras/encargos/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(campos),
+    }),
+
+  eliminarEncargo: (id) =>
+    apiRequest(`/compras/encargos/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 // CONTENIDO: BLOGS Y CONTACTO
