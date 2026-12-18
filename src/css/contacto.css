@@ -23,12 +23,12 @@
 
 .card-box .form-group input.input-error,
 .card-box .form-group textarea.input-error {
-  border-color: #b02a37;
+  border-color: var(--error);
 }
 
 .card-box .campo-error {
   font-size: 0.8rem;
-  color: #b02a37;
+  color: var(--error);
   margin-top: 0.3rem;
 }
 

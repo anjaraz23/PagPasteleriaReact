@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Modal } from 'react-bootstrap'
-import regiones from '../../data/regiones.js'
+import { COMUNAS_RM } from '../../data/comunas.js'
 import { validarRun } from '../../utils/validaciones.js'
 
 const vacio = {
   email: '', password: '', role: 'user', nombre: '', apellidos: '',
-  run: '', region: '', comuna: '', direccion: ''
+  run: '', comuna: '', direccion: ''
 }
 
 const desdeUsuario = (u) => ({
@@ -15,7 +15,6 @@ const desdeUsuario = (u) => ({
   nombre: u.nombre || '',
   apellidos: u.apellidos || '',
   run: u.run || '',
-  region: u.region || '',
   comuna: u.comuna || '',
   direccion: u.direccion || ''
 })
@@ -38,12 +37,9 @@ export default function UsuarioForm({ usuario, esUnoMismo, onGuardar, onCerrar }
   const [errorApi, setErrorApi] = useState('')
   const [guardando, setGuardando] = useState(false)
 
-  const region = regiones.find((r) => r.nombre === form.region)
-  const comunas = region ? region.comunas : []
-
   const cambiar = (e) => {
     const { name, value } = e.target
-    setForm((f) => (name === 'region' ? { ...f, region: value, comuna: '' } : { ...f, [name]: value }))
+    setForm((f) => ({ ...f, [name]: value }))
   }
 
   const enviar = async (e) => {
@@ -58,7 +54,6 @@ export default function UsuarioForm({ usuario, esUnoMismo, onGuardar, onCerrar }
       nombre: form.nombre.trim(),
       apellidos: form.apellidos.trim(),
       run: form.run.trim().toUpperCase(),
-      region: form.region,
       comuna: form.comuna,
       direccion: form.direccion.trim()
     }
@@ -123,30 +118,19 @@ export default function UsuarioForm({ usuario, esUnoMismo, onGuardar, onCerrar }
               </div>
             </div>
 
-            <div className="col-12 col-md-6">
+            <div className="col-12 col-md-5">
               <div className="form-group">
-                <label htmlFor="uf-region">Región</label>
-                <select id="uf-region" name="region" value={form.region} onChange={cambiar}>
-                  <option value="">Sin región</option>
-                  {regiones.map((r) => (
-                    <option key={r.nombre} value={r.nombre}>{r.nombre}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="col-12 col-md-6">
-              <div className="form-group">
-                <label htmlFor="uf-comuna">Comuna</label>
-                <select id="uf-comuna" name="comuna" value={form.comuna} onChange={cambiar} disabled={!region}>
-                  <option value="">{region ? 'Selecciona una comuna' : 'Primero elige una región'}</option>
-                  {comunas.map((c) => (
+                <label htmlFor="uf-comuna">Comuna (RM)</label>
+                <select id="uf-comuna" name="comuna" value={COMUNAS_RM.includes(form.comuna) ? form.comuna : ''} onChange={cambiar}>
+                  <option value="">Sin comuna</option>
+                  {COMUNAS_RM.map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
               </div>
             </div>
 
-            <div className="col-12">{campo('direccion', 'Dirección', { maxLength: 300 })}</div>
+            <div className="col-12 col-md-7">{campo('direccion', 'Dirección', { maxLength: 300 })}</div>
           </div>
 
           {errorApi && <div className="alert alert-danger mb-0">{errorApi}</div>}

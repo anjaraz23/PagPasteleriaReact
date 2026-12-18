@@ -29,7 +29,7 @@
 
 .campo-error {
   font-size: 0.8rem;
-  color: #b02a37;
+  color: var(--error);
   margin-top: 0.3rem;
 }
 .side-image img {
@@ -88,4 +88,178 @@
   #reserva .side-image {
     position: static; /* en el celular la imagen queda debajo del formulario, sin seguir el scroll */
   }
+}
+/* ===== Ingredientes: recuadro con chips removibles ===== */
+.ingredientes-caja {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0.7rem;
+  background: var(--grain-brown-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.ingrediente-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.35rem 0.2rem 0.7rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--purple-dark);
+  background: var(--white);
+  border: 1px solid var(--accent-pink);
+  border-radius: 999px;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.ingrediente-chip button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--purple-primary);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ingrediente-chip button:hover,
+.ingrediente-chip button:focus-visible {
+  background: var(--purple-light-soft);
+  color: var(--error);
+  outline: none;
+}
+
+/* Necesarios para la receta: apagados y sin botón */
+.ingrediente-chip.fijo {
+  padding-right: 0.7rem;
+  color: var(--text-muted);
+  background: var(--bg-body-dark);
+  border-color: transparent;
+  cursor: default;
+}
+
+/* Quitados por el cliente: se pueden devolver con ↺ */
+.ingrediente-chip.quitado {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.ingrediente-chip.quitado span {
+  text-decoration: line-through;
+}
+
+.ingrediente-chip.quitado button:hover {
+  color: var(--success);
+}
+
+/* ===== Editor de diseño (TipTap) ===== */
+.editor-diseno {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.editor-diseno:focus-within {
+  border-color: var(--purple-light);
+  box-shadow: 0 0 0 0.2rem rgba(194, 100, 154, 0.2);
+}
+
+.editor-diseno.invalido {
+  border-color: var(--error);
+}
+
+.editor-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  background: var(--grain-brown-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.editor-boton {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--purple-dark);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.editor-boton:hover:not(:disabled) {
+  background: var(--white);
+  border-color: var(--border);
+}
+
+.editor-boton.activo,
+.editor-boton.activo:hover:not(:disabled) {
+  background: var(--purple-primary);
+  border-color: var(--purple-primary);
+  color: var(--white);
+}
+
+.editor-boton:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.editor-separador {
+  width: 1px;
+  height: 1.3rem;
+  margin: 0 0.25rem;
+  background: var(--border);
+}
+
+.editor-diseno-area {
+  min-height: 110px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 0.7rem 0.9rem;
+  outline: none;
+  color: var(--text-main);
+  font-size: 0.95rem;
+}
+
+.editor-diseno-area p {
+  margin: 0 0 0.4rem;
+}
+
+.editor-diseno-area ul,
+.editor-diseno-area ol {
+  padding-left: 1.4rem;
+  margin: 0 0 0.4rem;
+}
+
+.editor-diseno-area p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--text-muted);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.editor-contador {
+  padding: 0 0.7rem 0.4rem;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--text-muted);
 }

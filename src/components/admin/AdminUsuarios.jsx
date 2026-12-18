@@ -130,10 +130,10 @@ export default function AdminUsuarios() {
                 </td>
                 <td>{u.run || '—'}</td>
                 <td className="celda-texto">
-                  {u.comuna || u.region ? (
+                  {u.comuna ? (
                     <>
-                      {u.comuna || '—'}
-                      <small>{u.region}</small>
+                      {u.comuna}
+                      {u.direccion && <small>{u.direccion}</small>}
                     </>
                   ) : '—'}
                 </td>

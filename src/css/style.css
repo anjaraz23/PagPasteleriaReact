@@ -1,21 +1,35 @@
 
 :root {
-  /* Paleta de tonos Morados y pasteles relacionados */
+  /* Paleta de tonos morados, rosas y neutros cálidos */
   /*busque los colores en adobe por si acaso*/
-  --purple-dark: #522157;      /* Morado ciruela para textos e íconos principales */
-  --purple-primary: #8B4C70;   /* Morado suave/medio */
-  --purple-light: #c2649A;     /* Lavanda pastel */
-  --grain-brown: #E4C7B7;      /* Blanco con tinte lavanda muy suave */
-  --accent-pink: #ffc0c5;      /* Rosa pastel complementario */
+  --purple-dark: #522157;      /* Morado ciruela (bossanova) para textos e íconos principales */
+  --purple-primary: #8B4C70;   /* Malva ciruela (cannon pink) para botones y acentos */
+  --purple-light: #C2649A;     /* Rosa orquídea (hopbush) para destaques y badges */
+  --grain-brown: #E4C7B7;      /* Arena durazno cálido (grain brown) */
+  --accent-pink: #e3b9d1;      /* Rosa empolvado suave complementario */
+
   /* Colores de fondo y texto */
-  --bg-body: #E4DFD9;         /* Fondo general pastel muy claro */
+  --bg-body: #E4DFD9;          /* Fondo general neutro cálido (westar) */
   --white: #ffffff;
-  --text-main: #332230;
-  --text-muted: #6b5b68;
-  --border: #e3d7e5;
-  
+  --text-main: #2e1531;        /* Ciruela carbón de alto contraste para texto principal */
+  --text-muted: #6e5362;       /* Malva grisáceo para textos secundarios */
+  --border: #d3c4c8;           /* Borde topo rosado armonizado con el fondo cálido */
+
   --radius: 16px;
-  --shadow: 0 10px 25px rgba(74, 40, 64, 0.08);
+  --shadow: 0 10px 25px rgba(82, 33, 87, 0.08);
+
+  /* Variantes extra opcionales (por si necesitas extender hovers y estados) */
+  --purple-dark-hover: #3c1840;
+  --purple-primary-hover: #6f3d5a;
+  --purple-light-soft: #f0d8e6;
+  --grain-brown-soft: #f3e6de;
+  --grain-brown-dark: #c9a693;
+  --bg-body-dark: #d8d1c9;
+
+  --success: #4f7a68;          /* Verde salvia apagado */
+  --warning: #b8845a;          /* Ámbar terracota suave */
+  --error: #a6415c;            /* Frambuesa oscuro */
+  --info: #6d5f8f;             /* Lavanda grisáceo */
 }
 
 * {
@@ -38,7 +52,7 @@ h1, h2, h3, h4, .logo {
 header {
   position: sticky;
   top: 0;
-  background: rgba(250, 247, 249, 0.9);
+  background: rgba(243, 230, 222, 0.9);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   z-index: 1000;
@@ -55,13 +69,13 @@ header {
 
 .logo {
   font-size: 2rem;
-  color: var(--purple-dark);
+  color: var(--purple-primary);
   text-decoration: none;
   font-weight: 600;
 }
 
 .logo span {
-  color: var(--purple-primary);
+  color: var(--purple-light);
 }
 
 .nav-links {
@@ -256,8 +270,9 @@ footer {
   display: flex;
   flex-wrap: wrap;
   padding: 2rem;
-  background: var(--purple-dark);
-  color: var(--purple-light);
+  background: var(--bg-body-dark);
+  color: var(--purple-dark);
+  border-top: 3px solid var(--purple-light-soft);
   font-size: 0.9rem;
   margin-top: 3rem;
   justify-content: space-between; 
@@ -276,11 +291,12 @@ footer {
 .cambio{
   text-decoration: none;
   transition: color 0.3s ease;
-  color: #f2f1bb;
+  color: var(--purple-primary);
+  font-weight: 600;
 }
 
 .cambio:hover{
-    color: white;
+    color: var(--purple-dark-hover);
 }
 
 
@@ -288,9 +304,10 @@ footer {
     width: 100%;
     text-align: center;
     margin-top: 0px;
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid rgba(82, 33, 87, 0.15);
     padding-top: 15px;
     font-size: 12px;
+    color: var(--text-muted);
     
 }
 
@@ -436,7 +453,7 @@ footer {
 .btn-quitar {
   background: none;
   border: none;
-  color: #b02a37;
+  color: var(--error);
   font-size: 1.2rem;
   cursor: pointer;
   line-height: 1;
@@ -481,4 +498,55 @@ footer {
   /*recorta lo que sobra sin deformar*/
   object-fit: cover;
   }
+}
+/* ===== Botones del carrito =====
+   Clases propias para que Bootstrap no pinte de gris el botón deshabilitado */
+.carrito-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.carrito-btn-comprar {
+  width: 100%;
+  background: var(--purple-primary);
+  color: var(--white);
+  border: none;
+}
+
+.carrito-btn-comprar:hover:not(:disabled),
+.carrito-btn-comprar:focus-visible {
+  background: var(--purple-primary-hover);
+  color: var(--white);
+}
+
+.carrito-btn-comprar:disabled,
+.carrito-btn-comprar.btn:disabled {
+  background: var(--purple-light-soft);
+  color: var(--text-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.carrito-btn-vaciar {
+  align-self: center;
+  padding: 0.35rem 0.8rem;
+  border: none;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.carrito-btn-vaciar:hover:not(:disabled) {
+  color: var(--error);
+}
+
+.carrito-btn-vaciar:disabled {
+  visibility: hidden;
 }

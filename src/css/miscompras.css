@@ -19,7 +19,7 @@
 
 .pedido-card {
   background: var(--white);
-  border: 1px solid var(--purple-soft);
+  border: 1px solid var(--purple-light-soft);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 1.2rem 1.5rem;

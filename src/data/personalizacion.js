@@ -80,6 +80,27 @@ export const PERSONALIZACION = {
   }
 }
 
+// Ingredientes que sostienen la receta y no se pueden quitar.
+// Se comparan por el inicio del nombre, así "Leche evaporada sin lactosa" cuenta como "Leche evaporada".
+export const INGREDIENTES_FIJOS = ['Harina', 'Huevos', 'Azúcar', 'Mantequilla', 'Maicena', 'Levadura']
+
+// Fijos extra por torta (mismo id que en PERSONALIZACION)
+const FIJOS_POR_TORTA = {
+  2: ['Cacao en polvo', 'Chocolate'],
+  5: ['Leche evaporada', 'Leche condensada', 'Leche entera'],
+  6: ['Manjar', 'Crema pastelera'],
+  7: ['Zanahoria']
+}
+
+// Un ingrediente es fijo si es base de la receta o si lo trae el sabor elegido
+export function esFijo(ingrediente, tortaId, sabor) {
+  const nombre = ingrediente.toLowerCase()
+  const fijos = [...INGREDIENTES_FIJOS, ...(FIJOS_POR_TORTA[tortaId] ?? [])]
+  if (fijos.some((f) => nombre.startsWith(f.toLowerCase()))) return true
+  if (!sabor) return false
+  return Object.values(sabor.reemplaza ?? {}).includes(ingrediente) || (sabor.agrega ?? []).includes(ingrediente)
+}
+
 export const IMAGEN_PISOS = {
   1: '/images/pisos/piso1pastel.jpg',
   2: '/images/pisos/piso2pastel.jpg',

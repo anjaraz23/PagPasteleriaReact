@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import regiones from '../data/regiones.js'
+import { COMUNAS_RM, REGION } from '../data/comunas.js'
 import { validarRun, validarCorreo, validarPassword } from '../utils/validaciones.js'
 import { useMensaje } from '../context/MensajeContext.jsx'
 import { authService } from '../services/creamyServices.js'
@@ -8,7 +8,7 @@ import '../css/registro.css'
 
 const vacio = {
   run: '', nombre: '', apellidos: '', correo: '', password: '', password2: '',
-  fechaNacimiento: '', region: '', comuna: '', direccion: ''
+  fechaNacimiento: '', comuna: '', direccion: ''
 }
 
 function validar(v) {
@@ -39,7 +39,6 @@ function validar(v) {
     e.fechaNacimiento = 'La fecha de nacimiento no puede ser futura.'
   }
 
-  if (v.region === '') e.region = 'Debes seleccionar una región.'
   if (v.comuna === '') e.comuna = 'Debes seleccionar una comuna.'
 
   const direccion = v.direccion.trim()
@@ -72,11 +71,10 @@ export default function Registro() {
 
   const errores = intentado ? validar(v) : {}
   const ok = (campo) => intentado && !errores[campo]
-  const comunas = v.region !== '' ? regiones[v.region].comunas : []
 
   const cambiar = (e) => {
     const { name, value } = e.target
-    setV((prev) => (name === 'region' ? { ...prev, region: value, comuna: '' } : { ...prev, [name]: value }))
+    setV((prev) => ({ ...prev, [name]: value }))
   }
 
   const enviar = async (e) => {
@@ -92,7 +90,6 @@ export default function Registro() {
       email: v.correo.trim().toLowerCase(),
       password: v.password,
       fechaNacimiento: v.fechaNacimiento || null,
-      region: regiones[v.region].nombre,
       comuna: v.comuna,
       direccion: v.direccion.trim()
     }
@@ -135,18 +132,9 @@ export default function Registro() {
             <Campo id="password2" label="Confirmar contraseña" type="password" maxLength={10} value={v.password2} onChange={cambiar} {...err('password2')} />
             <Campo id="fechaNacimiento" label="Fecha de nacimiento" type="date" hint="Opcional" value={v.fechaNacimiento} onChange={cambiar} error={errores.fechaNacimiento} />
 
-            <Campo id="region" label="Región" as="select" value={v.region} onChange={cambiar} {...err('region')}>
-              <option value="" disabled>Seleccione una región</option>
-              {regiones.map((r, i) => (
-                <option key={r.nombre} value={i}>{r.nombre}</option>
-              ))}
-            </Campo>
-
-            <Campo id="comuna" label="Comuna" as="select" value={v.comuna} onChange={cambiar} disabled={v.region === ''} {...err('comuna')}>
-              <option value="" disabled>
-                {v.region === '' ? 'Seleccione primero una región' : 'Seleccione una comuna'}
-              </option>
-              {comunas.map((c) => (
+            <Campo id="comuna" label="Comuna" as="select" hint={`Por ahora solo atendemos la ${REGION}.`} value={v.comuna} onChange={cambiar} {...err('comuna')}>
+              <option value="" disabled>Seleccione una comuna</option>
+              {COMUNAS_RM.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </Campo>

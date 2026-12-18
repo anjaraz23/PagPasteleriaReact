@@ -49,6 +49,9 @@ export const productoService = {
 
   obtenerPorId: (id) => apiRequest(`/productos/${id}`),
 
+  // API externa (mindicador.cl a través del microservicio de productos): dólar, euro y UF en CLP
+  divisas: () => apiRequest("/productos/divisas"),
+
   crear: (producto) =>
     apiRequest("/productos", {
       method: "POST",
@@ -110,6 +113,23 @@ export const compraService = {
 // CONTENIDO: BLOGS Y CONTACTO
 export const contenidoService = {
   obtenerBlogs: async () => lista(await apiRequest("/contenido/blogs"), "blogList", "blogs"),
+
+  crearBlog: (blog) =>
+    apiRequest("/contenido/blogs", {
+      method: "POST",
+      body: JSON.stringify(blog),
+    }),
+
+  actualizarBlog: (id, blog) =>
+    apiRequest(`/contenido/blogs/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(blog),
+    }),
+
+  eliminarBlog: (id) =>
+    apiRequest(`/contenido/blogs/${id}`, {
+      method: "DELETE",
+    }),
 
   enviarContacto: (mensaje) =>
     apiRequest("/contenido/contacto", {

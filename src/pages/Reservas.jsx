@@ -3,12 +3,14 @@ import { useProductos } from '../context/ProductosContext.jsx'
 import { useMensaje } from '../context/MensajeContext.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { compraService } from '../services/creamyServices.js'
-import { SABOR_BASE, IMAGEN_PISOS, configDe, rangoPersonas, aplicarSabor } from '../data/personalizacion.js'
+import { SABOR_BASE, IMAGEN_PISOS, configDe, rangoPersonas, aplicarSabor, esFijo } from '../data/personalizacion.js'
+import EditorDiseno from '../components/EditorDiseno.jsx'
 import { comprimirImagen } from '../utils/encargos.js'
 import '../css/reservas.css'
 
 const DIAS_MINIMOS = 3
 const MAX_FOTO_MB = 5
+const MAX_DISENO = 1000
 const aTexto = (f) => f.toLocaleDateString('en-CA')
 
 function fechaMinima() {
@@ -38,10 +40,10 @@ const crearVacio = (tortaIdInicial = '') => ({
   sabor: SABOR_BASE,
   personas: 8,
   quitar: [],
-  otroQuitar: '',
   fecha: '',
   personalizado: false,
   diseno: '',
+  disenoTexto: '',
   foto: ''
 })
 
@@ -52,6 +54,7 @@ export default function Reservas() {
   const [form, setForm] = useState(() => crearVacio())
   const [errorFecha, setErrorFecha] = useState('')
   const [errorFoto, setErrorFoto] = useState('')
+  const [errorDiseno, setErrorDiseno] = useState('')
   const [enviando, setEnviando] = useState(false)
   const inputFoto = useRef(null)
   const { mostrarMensaje } = useMensaje()
@@ -96,16 +99,24 @@ export default function Reservas() {
   const cambiarSabor = (e) =>
     setForm((prev) => ({ ...prev, sabor: e.target.value, quitar: [] }))
 
-  const alternarIngrediente = (ing) =>
-    setForm((prev) => ({
-      ...prev,
-      quitar: prev.quitar.includes(ing) ? prev.quitar.filter((i) => i !== ing) : [...prev.quitar, ing]
-    }))
+  const quitarIngrediente = (ing) =>
+    setForm((prev) => (prev.quitar.includes(ing) ? prev : { ...prev, quitar: [...prev.quitar, ing] }))
+
+  const devolverIngrediente = (ing) =>
+    setForm((prev) => ({ ...prev, quitar: prev.quitar.filter((i) => i !== ing) }))
+
+  const cambiarDiseno = (html, texto) => {
+    if (texto) setErrorDiseno('')
+    setForm((prev) => ({ ...prev, diseno: html, disenoTexto: texto }))
+  }
 
   const alternarPersonalizado = (e) => {
     const activo = e.target.checked
     setErrorFoto('')
-    setForm((prev) => (activo ? { ...prev, personalizado: true } : { ...prev, personalizado: false, diseno: '', foto: '' }))
+    setErrorDiseno('')
+    setForm((prev) =>
+      activo ? { ...prev, personalizado: true } : { ...prev, personalizado: false, diseno: '', disenoTexto: '', foto: '' }
+    )
   }
 
   const elegirFoto = async (e) => {
@@ -147,12 +158,17 @@ export default function Reservas() {
     }
     setErrorFecha('')
 
+    if (form.personalizado && !form.disenoTexto) {
+      setErrorDiseno('Cuéntanos cómo quieres el diseño.')
+      return
+    }
+
     const fechaLarga = new Date(`${form.fecha}T00:00`).toLocaleDateString('es-CL', {
       day: 'numeric',
       month: 'long'
     })
 
-    const listaQuitar = [...form.quitar, ...(form.otroQuitar.trim() ? [form.otroQuitar.trim()] : [])]
+    const listaQuitar = form.quitar.filter((i) => ingredientes.includes(i))
 
     // Coincide 1:1 con los campos de com.creamy.compra.model.Encargo
     const payload = {
@@ -165,7 +181,7 @@ export default function Reservas() {
       sabor: form.sabor,
       quitar: listaQuitar.length > 0 ? listaQuitar.join(', ') : '',
       fechaEntrega: form.fecha,
-      diseno: form.personalizado ? form.diseno.trim() : '',
+      diseno: form.personalizado ? form.diseno : '', // HTML del editor (negrita, listas...)
       foto: form.personalizado ? form.foto : ''
     }
 
@@ -264,17 +280,35 @@ export default function Reservas() {
             </div>
 
             <div className="form-group">
-              <label>¿Quieres sacar algún ingrediente?</label>
-              <div className="ingredientes-grid">
-                {ingredientes.map((ing) => (
-                  <label className="check-linea" key={ing}>
-                    <input type="checkbox" checked={form.quitar.includes(ing)} onChange={() => alternarIngrediente(ing)} />
-                    {ing}
-                  </label>
-                ))}
-              </div>
-              <input type="text" name="otroQuitar" placeholder="Otro ingrediente que no quieras (opcional)" value={form.otroQuitar} onChange={cambiar} />
-              <p className="campo-ayuda">Revisaremos contigo si se puede retirar sin afectar la receta.</p>
+              <label id="enc-ingredientes">Ingredientes</label>
+              <ul className="ingredientes-caja" aria-labelledby="enc-ingredientes">
+                {ingredientes.map((ing) => {
+                  const fijo = esFijo(ing, torta?.id, saborElegido)
+                  const quitado = !fijo && form.quitar.includes(ing)
+                  return (
+                    <li
+                      key={ing}
+                      className={`ingrediente-chip ${fijo ? 'fijo' : ''} ${quitado ? 'quitado' : ''}`}
+                      title={fijo ? 'Necesario para la receta' : undefined}
+                    >
+                      <span>{ing}</span>
+                      {!fijo && !quitado && (
+                        <button type="button" aria-label={`Quitar ${ing}`} onClick={() => quitarIngrediente(ing)}>
+                          ×
+                        </button>
+                      )}
+                      {quitado && (
+                        <button type="button" aria-label={`Volver a agregar ${ing}`} title="Volver a agregar" onClick={() => devolverIngrediente(ing)}>
+                          ↺
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className="campo-ayuda">
+                Toca la × para quitar un ingrediente. Los que están en gris son necesarios para la receta.
+              </p>
             </div>
 
             <div className="form-group">
@@ -295,15 +329,17 @@ export default function Reservas() {
 
               {form.personalizado && (
                 <>
-                  <textarea
-                    name="diseno"
-                    rows="3"
-                    className="mt-2"
-                    placeholder="Cuéntanos cómo la imaginas: colores, mensaje, tema, decoración..."
-                    required
-                    value={form.diseno}
-                    onChange={cambiar}
-                  />
+                  <div className="mt-2">
+                    <EditorDiseno
+                      id="enc-diseno"
+                      value={form.diseno}
+                      onChange={cambiarDiseno}
+                      maxCaracteres={MAX_DISENO}
+                      invalido={Boolean(errorDiseno)}
+                      placeholder="Cuéntanos cómo la imaginas: colores, mensaje, tema, decoración..."
+                    />
+                    {errorDiseno && <p className="campo-error">{errorDiseno}</p>}
+                  </div>
 
                   <div className="foto-ref">
                     <label htmlFor="enc-foto">Foto de referencia (opcional)</label>

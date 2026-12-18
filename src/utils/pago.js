@@ -1,3 +1,4 @@
+import { esComunaValida } from '../data/comunas.js'
 // Lógica de la pasarela de pago (simulada: no hay backend ni cobro real).
 
 export const ENVIO_DESPACHO = 2990 // costo fijo de despacho a domicilio (ajústalo a tu negocio)
@@ -61,6 +62,7 @@ export function validarCheckout({ entrega, direccion, comuna, metodo, tarjeta },
     if (dir === '') e.direccion = 'La dirección es obligatoria.'
     else if (dir.length > 300) e.direccion = 'La dirección no puede superar los 300 caracteres.'
     if (comuna.trim() === '') e.comuna = 'La comuna es obligatoria.'
+    else if (!esComunaValida(comuna)) e.comuna = 'Solo despachamos a comunas de la Región Metropolitana.'
   }
 
   if (metodo === 'efectivo' && entrega !== 'retiro') {

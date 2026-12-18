@@ -1,46 +1,87 @@
-import { describe, it, expect, vi } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { renderHook, act, waitFor } from '@testing-library/react'
 
-// Mock del catálogo: las pruebas no dependen de los productos reales
-vi.mock('../data/productos.js', () => ({
-  default: [
-    { id: 1, nombre: 'Torta', precio: 10000 },
-    { id: 2, nombre: 'Brownie', precio: 2000 }
-  ]
+// El contexto ahora trae el catálogo desde la API: se simula el servicio para no depender del backend
+vi.mock('../services/creamyServices.js', () => ({
+  productoService: {
+    obtenerTodos: vi.fn(),
+    actualizar: vi.fn(),
+    crear: vi.fn(),
+    eliminar: vi.fn(),
+    restablecer: vi.fn()
+  }
 }))
 
+import { productoService } from '../services/creamyServices.js'
 import { ProductosProvider, useProductos } from '../context/ProductosContext.jsx'
 
-const montar = () => renderHook(() => useProductos(), { wrapper: ProductosProvider })
+const CATALOGO = [
+  { id: 1, nombre: 'Torta', precio: 10000, precioOriginal: 10000, descuento: 0 },
+  { id: 2, nombre: 'Brownie', precio: 1700, precioOriginal: 2000, descuento: 15 },
+  { id: 3, nombre: 'Café', precio: 1500 } // sin precioOriginal ni descuento
+]
+
+const montar = async () => {
+  const hook = renderHook(() => useProductos(), { wrapper: ProductosProvider })
+  await waitFor(() => expect(hook.result.current.cargando).toBe(false))
+  return hook
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  productoService.obtenerTodos.mockResolvedValue(CATALOGO)
+})
 
 describe('ProductosProvider', () => {
-  it('sin cambios, el precio final es el precio base y no hay descuento', () => {
-    const { result } = montar()
+  it('carga el catálogo desde la API al montarse', async () => {
+    const { result } = await montar()
+    expect(productoService.obtenerTodos).toHaveBeenCalledTimes(1)
+    expect(result.current.productos).toHaveLength(3)
+  })
+
+  it('calcula el precio final a partir del precio original y el descuento', async () => {
+    const { result } = await montar()
     expect(result.current.productos[0]).toMatchObject({ precioOriginal: 10000, descuento: 0, precio: 10000 })
+    expect(result.current.productos[1]).toMatchObject({ precioOriginal: 2000, descuento: 15, precio: 1700 })
   })
 
-  it('aplica el descuento y redondea el precio final', () => {
-    const { result } = montar()
-    act(() => result.current.actualizar(1, { descuento: 15 }))
-    expect(result.current.productos[0]).toMatchObject({ precioOriginal: 10000, descuento: 15, precio: 8500 })
+  it('si un producto no trae precioOriginal ni descuento, usa su precio sin descuento', async () => {
+    const { result } = await montar()
+    expect(result.current.productos[2]).toMatchObject({ precioOriginal: 1500, descuento: 0, precio: 1500 })
   })
 
-  it('permite cambiar el precio base de un producto', () => {
-    const { result } = montar()
-    act(() => result.current.actualizar(2, { precio: 3000 }))
-    expect(result.current.productos[1].precio).toBe(3000)
+  it('si la API falla, queda una lista vacía y deja de cargar', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    productoService.obtenerTodos.mockRejectedValue(new Error('sin conexión'))
+    const { result } = await montar()
+    expect(result.current.productos).toEqual([])
   })
 
-  it('actualizarVarios modifica varios productos a la vez', () => {
-    const { result } = montar()
-    act(() => result.current.actualizarVarios([1, 2], { descuento: 50 }))
-    expect(result.current.productos.map((p) => p.precio)).toEqual([5000, 1000])
+  it('actualizar envía los cambios a la API y vuelve a cargar el catálogo', async () => {
+    const { result } = await montar()
+    await act(() => result.current.actualizar(1, { descuento: 20 }))
+    expect(productoService.actualizar).toHaveBeenCalledWith(1, { descuento: 20 })
+    expect(productoService.obtenerTodos).toHaveBeenCalledTimes(2)
   })
 
-  it('restablecer vuelve al catálogo base', () => {
-    const { result } = montar()
-    act(() => result.current.actualizar(1, { descuento: 50 }))
-    act(() => result.current.restablecer())
-    expect(result.current.productos[0].precio).toBe(10000)
+  it('actualizarVarios actualiza cada producto indicado', async () => {
+    const { result } = await montar()
+    await act(() => result.current.actualizarVarios([1, 2], { descuento: 50 }))
+    expect(productoService.actualizar).toHaveBeenCalledTimes(2)
+    expect(productoService.actualizar).toHaveBeenCalledWith(2, { descuento: 50 })
+  })
+
+  it('agregarProducto usa el nombre como texto alternativo si no se indica uno', async () => {
+    const { result } = await montar()
+    await act(() => result.current.agregarProducto({ nombre: 'Kuchen', precio: 3000 }))
+    expect(productoService.crear).toHaveBeenCalledWith({ tag: null, nombre: 'Kuchen', precio: 3000, alt: 'Kuchen' })
+  })
+
+  it('eliminarProducto y restablecer llaman al servicio correspondiente', async () => {
+    const { result } = await montar()
+    await act(() => result.current.eliminarProducto(3))
+    await act(() => result.current.restablecer())
+    expect(productoService.eliminar).toHaveBeenCalledWith(3)
+    expect(productoService.restablecer).toHaveBeenCalledTimes(1)
   })
 })
