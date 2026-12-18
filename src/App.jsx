@@ -22,11 +22,12 @@ export default function App() {
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
-        <Route path="/admin" element={<Admin />} />
         <Route path="/mis-compras" element={<MisCompras/>} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/checkout" element={<Checkout />} />
       </Route>
+      {/* El panel de admin tiene su propio layout (barra lateral), sin header ni footer */}
+      <Route path="/admin" element={<Admin />} />
     </Routes>
   )
 }

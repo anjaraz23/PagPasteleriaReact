@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useSesion } from '../context/SesionContext.jsx'
 import { formatoCLP } from '../context/CarritoContext.jsx'
 import { compraService } from '../services/creamyServices.js'
-import { describirEntrega, describirPago } from '../utils/pago.js'
+import { describirEntrega, describirPago, entregaDe, pagoDe } from '../utils/pago.js'
 import '../css/miscompras.css'
 
 export default function MisCompras() {
@@ -16,15 +16,8 @@ export default function MisCompras() {
     const correo = (usuario.email || usuario.correo || '').toLowerCase()
 
     compraService
-      .obtenerPedidos()
-      .then((lista) => {
-        const todos = Array.isArray(lista) ? lista : []
-        // Filtra por el usuario activo en caso de que el endpoint devuelva todos
-        const propios = todos.filter(
-          (p) => !p.usuarioEmail || p.usuarioEmail.toLowerCase() === correo
-        )
-        setPedidos(propios)
-      })
+      .obtenerPedidosDe(correo)
+      .then((lista) => setPedidos(Array.isArray(lista) ? lista : []))
       .catch((err) => console.error('Error cargando compras:', err))
       .finally(() => setCargando(false))
   }, [usuario])
@@ -60,7 +53,7 @@ export default function MisCompras() {
 
               {(p.items || []).map((i, idx) => (
                 <div className="pedido-item" key={i.nombre || idx}>
-                  <img src={i.imagen} alt={i.nombre} />
+                  {i.imagen && <img src={i.imagen} alt={i.nombre} />}
                   <div className="pedido-item-info">
                     <h4>{i.nombre}</h4>
                     <p>{i.cantidad} × {formatoCLP(i.precio)}</p>
@@ -69,11 +62,10 @@ export default function MisCompras() {
                 </div>
               ))}
 
-              {p.entrega && (
-                <p className="pedido-detalle">
-                  {describirEntrega(p.entrega)}. {p.pago ? describirPago(p.pago) : ''}
-                </p>
-              )}
+              <p className="pedido-detalle">
+                {describirEntrega(entregaDe(p))}. {describirPago(pagoDe(p))}
+                {p.estado && <span className="pedido-estado"> · Estado: <strong>{p.estado}</strong></span>}
+              </p>
 
               <footer className="pedido-total">
                 <span>Total</span>

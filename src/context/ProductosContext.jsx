@@ -66,6 +66,7 @@ export function ProductosProvider({ children }) {
   }
 
   const restablecer = async () => {
+    await productoService.restablecer()
     await cargarProductos()
   }
 

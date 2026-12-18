@@ -87,18 +87,32 @@ export default function Checkout() {
       return
     }
 
+    const entregaPedido = entrega === 'despacho'
+      ? { tipo: 'despacho', direccion: direccion.trim(), comuna: comuna.trim() }
+      : { tipo: 'retiro' }
+    const pagoPedido = metodo === 'tarjeta'
+      ? { metodo, ultimos4: soloDigitos(tarjeta.numero).slice(-4) }
+      : { metodo }
+
+    // Formato que espera el microservicio de compras (tabla pedidos / pedido_items)
     const payload = {
       usuarioEmail: usuario.email || usuario.correo,
-      items,
+      usuarioNombre: [usuario.nombre, usuario.apellidos].filter(Boolean).join(' ') || null,
+      items: items.map((i) => ({
+        productoId: i.id ?? null,
+        nombre: i.nombre,
+        precio: i.precio,
+        cantidad: i.cantidad,
+        imagen: i.imagen?.startsWith('data:') ? null : i.imagen
+      })),
       subtotal: total,
       envio,
       total: totalFinal,
-      entrega: entrega === 'despacho'
-        ? { tipo: 'despacho', direccion: direccion.trim(), comuna: comuna.trim() }
-        : { tipo: 'retiro' },
-      pago: metodo === 'tarjeta'
-        ? { metodo, ultimos4: soloDigitos(tarjeta.numero).slice(-4) }
-        : { metodo }
+      tipoEntrega: entregaPedido.tipo,
+      direccion: entregaPedido.direccion ?? null,
+      comuna: entregaPedido.comuna ?? null,
+      metodoPago: pagoPedido.metodo,
+      ultimos4: pagoPedido.ultimos4 ?? null
     }
 
     try {
@@ -106,7 +120,7 @@ export default function Checkout() {
       const creado = await compraService.crearPedido(payload)
       vaciar()
       setTarjeta(tarjetaVacia)
-      setPedido({ ...payload, ...creado, numero: creado?.numero || creado?.id })
+      setPedido({ ...payload, ...creado, entrega: entregaPedido, pago: pagoPedido, numero: creado?.numero || creado?.id })
     } catch (err) {
       setErrorPago(err.message || 'Ocurrió un error al registrar tu compra.')
     } finally {
