@@ -698,3 +698,80 @@ select.input-admin { width: auto; }
 .pf-categoria-nueva .btn {
   white-space: nowrap;
 }
+
+/* ===== Pedidos: selector Compras / Encargos ===== */
+.admin-vistas {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.admin-vista {
+  padding: 0.45rem 1.1rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--purple-dark);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.admin-vista:hover { background: var(--bg-body-dark); }
+
+.admin-vista.activa,
+.admin-vista.activa:hover {
+  background: var(--purple-primary);
+  color: var(--white);
+}
+
+/* ===== Encargos ===== */
+.estado-pendiente { background: #f1e6f0; color: #7a2f72; }
+
+.plazo-encargo {
+  display: block;
+  width: fit-content;
+  margin-top: 0.2rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.plazo-urgente { background: #fff0cc; color: #8a5a00; }
+.plazo-atrasado { background: #fde2e2; color: #a12828; }
+
+.encargo-detalle-titulo {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.encargo-diseno {
+  padding: 0.6rem 0.8rem;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.encargo-diseno > :last-child { margin-bottom: 0; }
+
+.encargo-sin-diseno {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.encargo-foto {
+  display: block;
+  max-width: 220px;
+  max-height: 220px;
+  margin-top: 0.8rem;
+  border-radius: 10px;
+  object-fit: cover;
+}
