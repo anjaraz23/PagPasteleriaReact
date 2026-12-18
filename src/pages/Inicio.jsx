@@ -23,7 +23,7 @@ export default function Inicio() {
         {features.map((f) => {
           const contenido = (
             <>
-            <div><img src={f.img} alt={f.titulo} /></div>
+            <div className="feature-icono"><img src={f.img} alt="" aria-hidden="true" /></div>
             <h3>{f.titulo}</h3>
             <p>{f.texto}</p>
             </>

@@ -23,21 +23,47 @@ export function CarritoProvider({ children }) {
     localStorage.setItem(CLAVE, JSON.stringify(items))
   }, [items])
 
-  const agregar = (producto) =>
+  // stock undefined = sin límite conocido (p. ej. datos de prueba)
+  const tope = (stock) => (typeof stock === 'number' ? stock : Infinity)
+
+  // Devuelve false si no se pudo agregar porque no queda stock
+  const agregar = (producto) => {
+    const existe = items.find((i) => i.nombre === producto.nombre)
+    const max = tope(producto.stock ?? existe?.stock)
+    if ((existe?.cantidad ?? 0) + 1 > max) return false
     setItems((prev) => {
-      const existe = prev.find((i) => i.nombre === producto.nombre)
-      if (existe) {
-        return prev.map((i) => (i.nombre === producto.nombre ? { ...i, cantidad: i.cantidad + 1 } : i))
+      const ya = prev.find((i) => i.nombre === producto.nombre)
+      if (ya) {
+        return prev.map((i) =>
+          i.nombre === producto.nombre ? { ...i, ...producto, cantidad: Math.min(i.cantidad + 1, max) } : i
+        )
       }
       return [...prev, { ...producto, cantidad: 1 }]
     })
+    return true
+  }
 
   const cambiarCantidad = (nombre, delta) =>
     setItems((prev) =>
       prev
-        .map((i) => (i.nombre === nombre ? { ...i, cantidad: i.cantidad + delta } : i))
+        .map((i) => (i.nombre === nombre ? { ...i, cantidad: Math.min(i.cantidad + delta, tope(i.stock)) } : i))
         .filter((i) => i.cantidad > 0)
     )
+
+  // Ajusta el carrito al stock actual (lo llama quien tenga la lista de productos)
+  const sincronizarStock = (productos) =>
+    setItems((prev) => {
+      let cambio = false
+      const nuevos = prev
+        .map((i) => {
+          const p = productos.find((x) => (i.id != null ? x.id === i.id : x.nombre === i.nombre))
+          if (!p || (p.stock === i.stock && p.id === i.id)) return i
+          cambio = true
+          return { ...i, id: p.id, stock: p.stock, cantidad: Math.min(i.cantidad, tope(p.stock)) }
+        })
+        .filter((i) => i.cantidad > 0)
+      return cambio ? nuevos : prev
+    })
 
   const quitar = (nombre) => setItems((prev) => prev.filter((i) => i.nombre !== nombre))
   const vaciar = () => setItems([])
@@ -47,7 +73,7 @@ export function CarritoProvider({ children }) {
 
   return (
     <CarritoContext.Provider
-      value={{ items, totalItems, total, agregar, cambiarCantidad, quitar, vaciar, abierto, setAbierto }}
+      value={{ items, totalItems, total, agregar, cambiarCantidad, sincronizarStock, quitar, vaciar, abierto, setAbierto }}
     >
       {children}
     </CarritoContext.Provider>

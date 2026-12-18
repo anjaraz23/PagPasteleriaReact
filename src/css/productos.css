@@ -11,7 +11,7 @@
   overflow: hidden;
   box-shadow: var(--shadow);
   position: relative;
-  border: 1px solid var(--purple-soft);
+  border: 1px solid var(--purple-light-soft);
 }
 
 .product-tag {
@@ -80,7 +80,7 @@
   border: 1px solid var(--purple-primary);
   border-radius: 20px;
   color: var(--purple-dark);
-  background-color: var(--purple-soft);
+  background-color: var(--purple-light-soft);
   margin-bottom: 50px;
 }
 
@@ -105,4 +105,80 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
+}
+/* ===== Stock ===== */
+.product-tag.agotado-tag {
+  background: var(--text-muted);
+  color: var(--white);
+}
+
+.product-card.agotado img {
+  filter: grayscale(0.7);
+  opacity: 0.75;
+}
+
+.stock-aviso {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--warning);
+  margin: 0 0 0.6rem;
+}
+
+.product-details p.stock-aviso {
+  color: var(--warning);
+  margin-bottom: 0.6rem;
+  font-size: 0.8rem;
+}
+
+.btn-agregar:disabled,
+.modal-body .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.carrito-cantidad .btn-cantidad:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ===== Precios de referencia (API externa mindicador.cl) ===== */
+.filtro-contenedor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 3rem;
+}
+
+.filtro-contenedor .filtro-select {
+  margin-bottom: 0;
+}
+
+.filtro-contenedor label:not(:first-child) {
+  margin-left: 1rem;
+}
+
+.precio-referencia {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.divisas-nota {
+  margin: -2rem 0 1.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.precio-referencia-modal {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: -0.5rem;
+}
+
+.precio-referencia-modal small {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.8;
 }

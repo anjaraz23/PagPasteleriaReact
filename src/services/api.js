@@ -24,7 +24,10 @@ export async function apiRequest(endpoint, options = {}) {
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    data = { message: text };
+    // Una página HTML (por ejemplo, un 502 de Nginx mientras arranca el backend) no se muestra tal cual
+    data = text.trimStart().startsWith("<")
+      ? { message: `El servidor no está disponible en este momento (error ${response.status}). Intenta de nuevo en unos segundos.` }
+      : { message: text };
   }
 
   // Token vencido o inválido: se cierra la sesión (salvo en el propio login)
@@ -34,7 +37,7 @@ export async function apiRequest(endpoint, options = {}) {
 
   if (!response.ok) {
     // Los microservicios mandan { error: "Bad Request", message: "detalle" }; el gateway y auth mandan { error: "detalle" }
-    const detalle = data?.message && data.message !== text ? data.message : data?.error || data?.message;
+    const detalle = data?.message || data?.error;
     throw new Error(detalle || `Error ${response.status}`);
   }
 

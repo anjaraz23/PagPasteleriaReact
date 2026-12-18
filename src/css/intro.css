@@ -4,8 +4,8 @@
   z-index: 9999;
   display: grid;
   place-items: center;
-  background: #f5d2fd; /* crema: cámbialo por el color de tu marca */
-  color: #c853ff;
+  background: var(--grain-brown-soft); /* arena durazno suave de la paleta */
+  color: var(--purple-primary);
   overflow: hidden;
 }
 
@@ -49,7 +49,7 @@
   right: 2rem;
   bottom: 1.75rem;
   height: 1px;
-  background: rgba(26, 22, 18, 0.15);
+  background: rgba(139, 76, 112, 0.18);
 }
 .intro-linea-progreso {
   height: 100%;
@@ -66,9 +66,9 @@
 }
 
 .intro-letra {
-  color: #1a1612; /* CREAM en color oscuro */
+  color: var(--purple-primary); /* CREAM igual que el logo */
 }
 
 .intro-letra--y {
-  color: #b459a5;/* morado claro, igual que la "y" del logo */
+  color: var(--purple-light); /* rosa orquídea, igual que la "y" del logo */
 }

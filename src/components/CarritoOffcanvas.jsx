@@ -3,9 +3,18 @@ import { useCarrito, formatoCLP } from '../context/CarritoContext.jsx'
 import { useNavigate } from 'react-router-dom'
 import { useSesion } from '../context/SesionContext.jsx'
 import { useMensaje } from '../context/MensajeContext.jsx'
+import { useProductos } from '../context/ProductosContext.jsx'
+import { useEffect } from 'react'
 
 export default function CarritoOffcanvas() {
-  const { items, total, abierto, setAbierto, cambiarCantidad, quitar, vaciar } = useCarrito()
+  const { items, total, abierto, setAbierto, cambiarCantidad, sincronizarStock, quitar, vaciar } = useCarrito()
+  const { productos } = useProductos()
+
+  // Si el stock cambió (otra compra, el admin lo editó), el carrito se ajusta
+  useEffect(() => {
+    if (productos.length > 0) sincronizarStock(productos)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productos])
 
   const { usuario } = useSesion()
   const { mostrarMensaje } = useMensaje()
@@ -45,8 +54,17 @@ export default function CarritoOffcanvas() {
                   <div className="carrito-cantidad">
                     <button type="button" className="btn-cantidad" onClick={() => cambiarCantidad(item.nombre, -1)}>-</button>
                     <span>{item.cantidad}</span>
-                    <button type="button" className="btn-cantidad" onClick={() => cambiarCantidad(item.nombre, 1)}>+</button>
+                    <button
+                      type="button"
+                      className="btn-cantidad"
+                      disabled={typeof item.stock === 'number' && item.cantidad >= item.stock}
+                      title={typeof item.stock === 'number' && item.cantidad >= item.stock ? 'No hay más stock' : undefined}
+                      onClick={() => cambiarCantidad(item.nombre, 1)}
+                    >+</button>
                   </div>
+                  {typeof item.stock === 'number' && item.cantidad >= item.stock && (
+                    <small className="stock-aviso">Máximo disponible</small>
+                  )}
                 </div>
                 <div className="carrito-item-derecha">
                   <span className="carrito-subtotal">{formatoCLP(item.precio * item.cantidad)}</span>
@@ -64,12 +82,22 @@ export default function CarritoOffcanvas() {
             <span>Total</span>
             <span>{formatoCLP(total)}</span>
           </div>
-          <button type="button" className="btn btn-primary full-width" onClick={vaciar}>
-            Vaciar carrito
-          </button>
-          <div>
-            <button type="button" className="btn btn-secondary full-width" disabled={items.length === 0} onClick={comprar}>
-            Finalizar compra
+          <div className="carrito-acciones">
+            <button
+              type="button"
+              className="btn carrito-btn-comprar"
+              disabled={items.length === 0}
+              onClick={comprar}
+            >
+              Finalizar compra
+            </button>
+            <button
+              type="button"
+              className="carrito-btn-vaciar"
+              disabled={items.length === 0}
+              onClick={vaciar}
+            >
+              Vaciar carrito
             </button>
           </div>
         </div>

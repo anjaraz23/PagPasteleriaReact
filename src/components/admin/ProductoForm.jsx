@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { Modal } from 'react-bootstrap'
 import { ETIQUETAS, detalleDesde, fotoADataUrl, imagenValida, ingredientesDe } from './comunes.js'
 
+const NUEVA = '__nueva__'
+
 const vacio = {
   nombre: '',
   categoria: '',
   tag: 'Nuevo',
   precio: '',
   descuento: '0',
+  stock: '20',
   imagen: '',
   descripcion: '',
   ingredientes: ''
@@ -19,6 +22,7 @@ const desdeProducto = (p) => ({
   tag: p.tag || '',
   precio: String(p.precioOriginal ?? p.precio ?? ''),
   descuento: String(p.descuento ?? 0),
+  stock: String(p.stock ?? 0),
   imagen: p.imagen || '',
   descripcion: p.descripcion || '',
   ingredientes: ingredientesDe(p.detalle)
@@ -41,6 +45,9 @@ function validar(f, productos, editando) {
   const descuento = Number(f.descuento)
   if (!Number.isInteger(descuento) || descuento < 0 || descuento > 90) e.descuento = 'El descuento va de 0 a 90.'
 
+  const stock = Number(f.stock)
+  if (f.stock === '' || !Number.isInteger(stock) || stock < 0 || stock > 100000) e.stock = 'El stock va de 0 a 100.000.'
+
   const imagen = f.imagen.trim()
   if (!imagen) e.imagen = 'Sube una foto o ingresa su ruta/URL.'
   else if (!imagenValida(imagen)) e.imagen = 'Usa una ruta (/images/...), una URL (http...) o sube un archivo.'
@@ -57,7 +64,27 @@ export default function ProductoForm({ producto, productos, onGuardar, onCerrar 
   const [errorApi, setErrorApi] = useState('')
   const [guardando, setGuardando] = useState(false)
 
-  const categorias = [...new Set(productos.map((p) => p.categoria).filter(Boolean))]
+  const categorias = [...new Set(productos.map((p) => p.categoria).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'es')
+  )
+  // Se elige de la lista; "Nueva categoría..." muestra un campo para escribirla
+  const [categoriaNueva, setCategoriaNueva] = useState(false)
+
+  const elegirCategoria = (e) => {
+    const valor = e.target.value
+    if (valor === NUEVA) {
+      setCategoriaNueva(true)
+      setForm((f) => ({ ...f, categoria: '' }))
+    } else {
+      setForm((f) => ({ ...f, categoria: valor }))
+    }
+    setErrores((err) => ({ ...err, categoria: undefined }))
+  }
+
+  const volverALista = () => {
+    setCategoriaNueva(false)
+    setForm((f) => ({ ...f, categoria: '' }))
+  }
   const precioFinal = Math.round((Number(form.precio) || 0) * (1 - (Number(form.descuento) || 0) / 100))
 
   const cambiar = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
@@ -86,6 +113,7 @@ export default function ProductoForm({ producto, productos, onGuardar, onCerrar 
       tag: form.tag || null,
       precio: Number(form.precio),
       descuento: Number(form.descuento),
+      stock: Number(form.stock),
       imagen: form.imagen.trim(),
       alt: form.nombre.trim(),
       descripcion: form.descripcion.trim(),
@@ -129,11 +157,49 @@ export default function ProductoForm({ producto, productos, onGuardar, onCerrar 
         <Modal.Body>
           <div className="row gx-3">
             <div className="col-12 col-md-7">{campo('nombre', 'Nombre *', { maxLength: 60 })}</div>
-            <div className="col-12 col-md-5">{campo('categoria', 'Categoría *', { list: 'pf-categorias' })}</div>
-
-            <div className="col-6 col-md-4">{campo('precio', 'Precio base ($) *', { type: 'number', min: 1, step: 10 })}</div>
-            <div className="col-6 col-md-3">{campo('descuento', 'Descuento (%)', { type: 'number', min: 0, max: 90 })}</div>
             <div className="col-12 col-md-5">
+              <div className="form-group">
+                <label htmlFor="pf-categoria">Categoría *</label>
+                {categoriaNueva ? (
+                  <div className="pf-categoria-nueva">
+                    <input
+                      id="pf-categoria"
+                      name="categoria"
+                      value={form.categoria}
+                      onChange={cambiar}
+                      maxLength={50}
+                      placeholder="Ej: Cupcakes"
+                      autoComplete="off"
+                      autoFocus
+                      className={errores.categoria ? 'input-error' : ''}
+                    />
+                    <button type="button" className="btn btn-small" onClick={volverALista}>
+                      Elegir de la lista
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    id="pf-categoria"
+                    name="categoria"
+                    value={form.categoria}
+                    onChange={elegirCategoria}
+                    className={errores.categoria ? 'input-error' : ''}
+                  >
+                    <option value="" disabled>Elige una categoría</option>
+                    {categorias.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                    <option value={NUEVA}>+ Nueva categoría...</option>
+                  </select>
+                )}
+                {errores.categoria && <p className="campo-error">{errores.categoria}</p>}
+              </div>
+            </div>
+
+            <div className="col-6 col-md-3">{campo('precio', 'Precio base ($) *', { type: 'number', min: 1, step: 10 })}</div>
+            <div className="col-6 col-md-2">{campo('descuento', 'Desc. (%)', { type: 'number', min: 0, max: 90 })}</div>
+            <div className="col-6 col-md-3">{campo('stock', 'Stock (unid.) *', { type: 'number', min: 0, step: 1 })}</div>
+            <div className="col-6 col-md-4">
               <div className="form-group">
                 <label htmlFor="pf-tag">Etiqueta {editando ? '' : '*'}</label>
                 <select id="pf-tag" name="tag" value={form.tag} onChange={cambiar} className={errores.tag ? 'input-error' : ''}>
@@ -223,12 +289,6 @@ export default function ProductoForm({ producto, productos, onGuardar, onCerrar 
               </div>
             </div>
           </div>
-
-          <datalist id="pf-categorias">
-            {categorias.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
 
           {errorApi && <div className="alert alert-danger mb-0">{errorApi}</div>}
         </Modal.Body>

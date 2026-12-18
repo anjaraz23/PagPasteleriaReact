@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Modal } from 'react-bootstrap'
 import { formatoCLP } from '../../context/CarritoContext.jsx'
 import { ENVIO_DESPACHO } from '../../utils/pago.js'
+import { COMUNAS_RM } from '../../data/comunas.js'
 import { ESTADOS_PEDIDO, METODOS_PAGO, nombreCompleto } from './comunes.js'
 
 export default function PedidoForm({ usuarios, productos, onGuardar, onCerrar }) {
@@ -29,7 +30,7 @@ export default function PedidoForm({ usuarios, productos, onGuardar, onCerrar })
     if (u) {
       setNombreCliente(nombreCompleto(u))
       setDireccion(u.direccion || '')
-      setComuna(u.comuna || '')
+      setComuna(COMUNAS_RM.includes(u.comuna) ? u.comuna : '')
     }
   }
 
@@ -42,6 +43,11 @@ export default function PedidoForm({ usuarios, productos, onGuardar, onCerrar })
     const p = productos.find((x) => String(x.id) === productoId)
     const n = parseInt(cantidad, 10)
     if (!p || !n || n < 1) return
+    const yaPedido = items.find((i) => i.productoId === p.id)?.cantidad ?? 0
+    if (typeof p.stock === 'number' && yaPedido + n > p.stock) {
+      setErrores((e) => ({ ...e, items: `Solo hay ${p.stock} unidades de "${p.nombre}" en stock.` }))
+      return
+    }
     setItems((prev) =>
       prev.some((i) => i.productoId === p.id)
         ? prev.map((i) => (i.productoId === p.id ? { ...i, cantidad: i.cantidad + n } : i))
@@ -63,6 +69,7 @@ export default function PedidoForm({ usuarios, productos, onGuardar, onCerrar })
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) err.email = 'Elige un cliente o escribe un correo válido.'
     if (items.length === 0) err.items = 'Agrega al menos un producto.'
     if (tipoEntrega === 'despacho' && !direccion.trim()) err.direccion = 'La dirección es obligatoria para despacho.'
+    if (tipoEntrega === 'despacho' && !comuna) err.comuna = 'Elige la comuna de despacho.'
     setErrores(err)
     if (Object.keys(err).length > 0) return
 
@@ -135,7 +142,9 @@ export default function PedidoForm({ usuarios, productos, onGuardar, onCerrar })
             <select value={productoId} onChange={(e) => setProductoId(e.target.value)} aria-label="Producto">
               <option value="">Selecciona un producto</option>
               {productos.map((p) => (
-                <option key={p.id} value={p.id}>{p.nombre} · {formatoCLP(p.precio)}</option>
+                <option key={p.id} value={p.id} disabled={p.stock === 0}>
+                  {p.nombre} · {formatoCLP(p.precio)} · {p.stock === 0 ? 'agotado' : `stock ${p.stock ?? '?'}`}
+                </option>
               ))}
             </select>
             <input type="number" min="1" value={cantidad} onChange={(e) => setCantidad(e.target.value)} aria-label="Cantidad" />
@@ -219,7 +228,13 @@ export default function PedidoForm({ usuarios, productos, onGuardar, onCerrar })
                 <div className="col-12 col-md-4">
                   <div className="form-group">
                     <label htmlFor="pd-comuna">Comuna</label>
-                    <input id="pd-comuna" value={comuna} maxLength={100} onChange={(e) => setComuna(e.target.value)} />
+                    <select id="pd-comuna" value={comuna} onChange={(e) => setComuna(e.target.value)} className={errores.comuna ? 'input-error' : ''}>
+                      <option value="">Selecciona una comuna</option>
+                      {COMUNAS_RM.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                    {errores.comuna && <p className="campo-error">{errores.comuna}</p>}
                   </div>
                 </div>
               </>

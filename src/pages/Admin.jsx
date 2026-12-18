@@ -3,12 +3,14 @@ import { useSesion } from '../context/SesionContext.jsx'
 import AdminProductos from '../components/admin/AdminProductos.jsx'
 import AdminUsuarios from '../components/admin/AdminUsuarios.jsx'
 import AdminPedidos from '../components/admin/AdminPedidos.jsx'
+import AdminBlogs from '../components/admin/AdminBlogs.jsx'
 import '../css/admin.css'
 
 const PESTANAS = [
-  { id: 'productos', label: 'Administrar productos', icono: '🧁', Componente: AdminProductos },
-  { id: 'usuarios', label: 'Administrar usuarios', icono: '👥', Componente: AdminUsuarios },
-  { id: 'pedidos', label: 'Administrar pedidos', icono: '📦', Componente: AdminPedidos }
+  { id: 'productos', label: 'Administrar productos', Componente: AdminProductos },
+  { id: 'usuarios', label: 'Administrar usuarios', Componente: AdminUsuarios },
+  { id: 'pedidos', label: 'Administrar pedidos', Componente: AdminPedidos },
+  { id: 'blogs', label: 'Administrar blogs', Componente: AdminBlogs }
 ]
 
 export default function Admin() {

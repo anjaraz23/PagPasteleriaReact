@@ -23,6 +23,7 @@ export default function AdminProductos() {
   )
   const todosMarcados = visibles.length > 0 && visibles.every((p) => seleccion.includes(p.id))
   const enPromo = productos.filter((p) => p.descuento > 0).length
+  const agotados = productos.filter((p) => (p.stock ?? 0) === 0).length
 
   const ejecutar = async (accion, exito) => {
     try {
@@ -93,10 +94,11 @@ export default function AdminProductos() {
       Etiqueta: p.tag || '',
       'Precio base': p.precioOriginal,
       'Descuento (%)': p.descuento,
-      'Precio final': p.precio
+      'Precio final': p.precio,
+      Stock: p.stock ?? 0
     }))
     const hoja = XLSX.utils.json_to_sheet(filas)
-    hoja['!cols'] = [{ wch: 6 }, { wch: 38 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 12 }]
+    hoja['!cols'] = [{ wch: 6 }, { wch: 38 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 8 }]
     const libro = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(libro, hoja, 'Productos')
     XLSX.writeFile(libro, `productos-creamy-${new Date().toLocaleDateString('en-CA')}.xlsx`)
@@ -108,7 +110,7 @@ export default function AdminProductos() {
         <div>
           <h1 className="admin-titulo">Productos</h1>
           <p className="admin-subtitulo">
-            {productos.length} productos · {enPromo} con descuento
+            {productos.length} productos · {enPromo} con descuento · {agotados} agotado(s)
           </p>
         </div>
         <div className="admin-acciones">
@@ -162,15 +164,16 @@ export default function AdminProductos() {
               <th>Precio base</th>
               <th>Desc.</th>
               <th>Precio final</th>
+              <th>Stock</th>
               <th className="text-end">Acciones</th>
             </tr>
           </thead>
           <tbody>
             {cargando && productos.length === 0 && (
-              <tr><td colSpan="8" className="tabla-vacia">Cargando productos...</td></tr>
+              <tr><td colSpan="9" className="tabla-vacia">Cargando productos...</td></tr>
             )}
             {!cargando && visibles.length === 0 && (
-              <tr><td colSpan="8" className="tabla-vacia">No hay productos que coincidan.</td></tr>
+              <tr><td colSpan="9" className="tabla-vacia">No hay productos que coincidan.</td></tr>
             )}
             {visibles.map((p) => (
               <tr key={p.id} className={p.descuento > 0 ? 'en-promo' : ''}>
@@ -191,6 +194,7 @@ export default function AdminProductos() {
                   {p.descuento > 0 && <span className="precio-tachado">{formatoCLP(p.precioOriginal)}</span>}
                   <strong>{formatoCLP(p.precio)}</strong>
                 </td>
+                <td><StockCelda producto={p} onGuardar={(stock) => ejecutar(() => actualizarVarios([p.id], { stock }), `Stock de "${p.nombre}" actualizado a ${stock}.`)} /></td>
                 <td className="text-end">
                   <div className="acciones-fila">
                     <button type="button" className="btn btn-small" onClick={() => setFormulario(p)}>Editar</button>
@@ -212,5 +216,40 @@ export default function AdminProductos() {
         />
       )}
     </section>
+  )
+}
+
+// Stock editable directo en la tabla: se guarda al salir del campo o con Enter
+function StockCelda({ producto, onGuardar }) {
+  const actual = producto.stock ?? 0
+  const [valor, setValor] = useState(String(actual))
+  const [previo, setPrevio] = useState(actual)
+  if (previo !== actual) {
+    setPrevio(actual)
+    setValor(String(actual))
+  }
+
+  const guardar = () => {
+    const n = Number(valor)
+    if (valor === '' || !Number.isInteger(n) || n < 0 || n > 100000) {
+      setValor(String(actual))
+      return
+    }
+    if (n !== actual) onGuardar(n)
+  }
+
+  const nivel = actual === 0 ? 'agotado' : actual <= 5 ? 'bajo' : 'ok'
+  return (
+    <input
+      type="number"
+      min="0"
+      className={`input-admin stock-input stock-${nivel}`}
+      value={valor}
+      onChange={(e) => setValor(e.target.value)}
+      onBlur={guardar}
+      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      aria-label={`Stock de ${producto.nombre}`}
+      title={nivel === 'agotado' ? 'Agotado' : nivel === 'bajo' ? 'Stock bajo' : 'Stock'}
+    />
   )
 }

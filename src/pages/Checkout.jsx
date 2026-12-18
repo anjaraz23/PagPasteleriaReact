@@ -13,6 +13,8 @@ import {
   describirEntrega,
   describirPago
 } from '../utils/pago.js'
+import { COMUNAS_RM, REGION } from '../data/comunas.js'
+import { useProductos } from '../context/ProductosContext.jsx'
 import '../css/checkout.css'
 
 const tarjetaVacia = { titular: '', numero: '', vencimiento: '', cvv: '' }
@@ -22,6 +24,19 @@ function Campo({ id, label, error, as: Tag = 'input', ...props }) {
     <div className="form-group">
       <label htmlFor={id} className="form-label">{label}</label>
       <Tag id={id} name={id} className={`form-control ${error ? 'is-invalid' : ''}`} aria-invalid={Boolean(error)} {...props} />
+      {error && <div className="invalid-feedback d-block">{error}</div>}
+    </div>
+  )
+}
+
+function Selector({ id, label, error, hint, children, ...props }) {
+  return (
+    <div className="form-group">
+      <label htmlFor={id} className="form-label">{label}</label>
+      <select id={id} name={id} className={`form-select ${error ? 'is-invalid' : ''}`} aria-invalid={Boolean(error)} {...props}>
+        {children}
+      </select>
+      {hint && !error && <div className="form-text">{hint}</div>}
       {error && <div className="invalid-feedback d-block">{error}</div>}
     </div>
   )
@@ -44,7 +59,9 @@ export default function Checkout() {
 
   const [entrega, setEntrega] = useState('retiro')
   const [direccion, setDireccion] = useState(usuario?.direccion ?? '')
-  const [comuna, setComuna] = useState(usuario?.comuna ?? '')
+  // Solo se acepta una comuna de la lista; si la guardada no está, se pide elegir
+  const [comuna, setComuna] = useState(COMUNAS_RM.includes(usuario?.comuna) ? usuario.comuna : '')
+  const { cargarProductos } = useProductos()
   const [metodo, setMetodo] = useState('tarjeta')
   const [tarjeta, setTarjeta] = useState(tarjetaVacia)
   const [intentado, setIntentado] = useState(false)
@@ -119,10 +136,12 @@ export default function Checkout() {
       setProcesando(true)
       const creado = await compraService.crearPedido(payload)
       vaciar()
+      cargarProductos() // el stock cambió
       setTarjeta(tarjetaVacia)
       setPedido({ ...payload, ...creado, entrega: entregaPedido, pago: pagoPedido, numero: creado?.numero || creado?.id })
     } catch (err) {
       setErrorPago(err.message || 'Ocurrió un error al registrar tu compra.')
+      cargarProductos() // por si el error fue de stock, el carrito se ajusta
     } finally {
       setProcesando(false)
     }
@@ -151,7 +170,12 @@ export default function Checkout() {
                 {entrega === 'despacho' && (
                   <div className="checkout-campos">
                     <Campo id="direccion" label="Dirección de entrega" value={direccion} maxLength={300} error={errores.direccion} onChange={(e) => setDireccion(e.target.value)} />
-                    <Campo id="comuna" label="Comuna" value={comuna} error={errores.comuna} onChange={(e) => setComuna(e.target.value)} />
+                    <Selector id="comuna" label="Comuna" value={comuna} error={errores.comuna} hint={`Despachamos solo dentro de la ${REGION}.`} onChange={(e) => setComuna(e.target.value)}>
+                      <option value="" disabled>Selecciona tu comuna</option>
+                      {COMUNAS_RM.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </Selector>
                   </div>
                 )}
               </fieldset>

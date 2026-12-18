@@ -28,6 +28,23 @@ Object.defineProperty(window, 'sessionStorage', {
   writable: true,
 })
 
+// jsdom no implementa matchMedia; react-bootstrap (Offcanvas, Modal) lo usa
+if (!window.matchMedia) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: (query) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  })
+}
+
 beforeEach(() => {
   window.localStorage.clear()
   window.sessionStorage.clear()
